@@ -493,6 +493,13 @@ nav a[aria-current=page] svg{opacity:1}
 .mk .mki{display:block;height:50px;width:auto;max-width:none}
 .brand{gap:8px}
 @media(max-width:899px){.mk,.mk .mki{height:34px}}
+</style><style>
+/* 기업노트 */
+.card.kn{grid-column:1/-1}
+.knw{margin-top:12px;border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--pap)}
+.knw iframe{display:block;width:100%;height:min(78vh,940px);border:0;background:var(--pap)}
+.knh{margin:10px 0 0;font-size:14px;color:var(--mut)}
+@media(max-width:899px){.knw iframe{height:min(70vh,700px)}}
 </style><style>#pwaBtn[hidden]{display:none!important}</style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1114,8 +1121,22 @@ function jStars(){const s=JB().stars;
 function jChk(){const j=JB(),n=JCHK.filter(x=>j.chk[x]).length;
  return '<div class="card"><h2>서류 준비물 <span class="chip">'+n+'/'+JCHK.length+'</span></h2><div class="sub">지원할 때마다 필요한 기본 서류입니다. 준비된 것에 체크해 두세요.</div><div class="jbck">'
  +JCHK.map(x=>'<label class="ck"><input type="checkbox" data-jchk="'+esc(x)+'" '+(j.chk[x]?'checked':'')+'><span>'+x+'</span></label>').join('')+'</div></div>'}
+const KNU='https://beeny0102-bit.github.io/kn-app/';
+let knOpen=false;
+function jNote(){
+ return '<div class="card kn" id="knc"><h2>제약바이오 기업노트</h2>'
+ +'<div class="sub">기업 정보, 직무, 업계 소식, 용어 사전, 이력서 정리를 모아 둔 사이트입니다. 여기서 바로 보거나 따로 열 수 있습니다.</div>'
+ +'<div class="bar" style="margin-top:12px">'
+ +'<button type="button" class="btn sm'+(knOpen?'':' pri')+'" data-kn="'+(knOpen?'close':'open')+'">'+(knOpen?'접기':'여기서 보기')+'</button>'
+ +'<a class="btn sm" href="'+KNU+'" target="_blank" rel="noopener">새 창에서 열기</a></div>'
+ +(knOpen?'<div class="knw"><iframe src="'+KNU+'" title="제약바이오 기업노트" loading="lazy"></iframe></div>'
+   :'<p class="knh">따로 앱으로 설치하려면 새 창에서 연 뒤, 그 화면의 설치 버튼을 누르세요.</p>')
+ +'</div>'}
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-kn]');if(!b)return;
+ knOpen=b.dataset.kn==='open';rJob();
+ if(knOpen)setTimeout(()=>{const c=document.getElementById('knc');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},80)});
 function rJob(){JB();app.innerHTML='<div class="dh"><div><h1>취업 준비</h1><div class="sub">지원한 곳, 할 줄 아는 실험, 자격증, 자소서 소재를 한 곳에 모아 둡니다. 모든 내용은 백업·동기화에 함께 저장됩니다.</div></div></div>'
- +jApps()+jChk()+jSkills()+jCerts()+jStars()}
+ +jNote()+jApps()+jChk()+jSkills()+jCerts()+jStars()}
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-jba]');if(!b)return;const a=b.dataset.jba,l=b.dataset.l,j=JB(),i=+b.dataset.i;
  if(a==='add'){j[l].push(l==='apps'?{comp:'',pos:'',stage:'관심',due:'',memo:''}:l==='skills'?{n:'',lv:'중',note:''}:l==='certs'?{n:'',sc:'',got:'',exp:''}:{t:'',s:'',a:'',r:'',k:''});jSave();rJob();
   const q=app.querySelectorAll(l==='stars'?'[data-jb^="stars:"]':'[data-jb^="'+l+':"]');q.length&&q[q.length-(l==='stars'?5:(l==='apps'?5:(l==='certs'?4:3)))]?.focus();return}
