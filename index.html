@@ -1854,6 +1854,16 @@ function ghMerge(rem){if(!rem||typeof rem!=='object')return 0;let n=0;
  if(rs&&typeof rs==='object'&&(+rs.u||0)>(+S.settings.u||0)&&!dirty.has('settings')){const keep=S.settings.devs;S.settings={...S.settings,...JSON.parse(JSON.stringify(rs))};
   S.settings.devs=keep;devMerge(rs.devs);n++}
  return n}
+async function ghWhy404(){const g=ghCfg();
+ try{const r=await ghReq('repos/'+g.repo);
+  if(r.status===404)return '저장소 '+g.repo+' 를 찾지 못했습니다 · 이름이 맞는지, 토큰에서 이 저장소를 골랐는지 확인하세요';
+  if(r.status===401)return '토큰이 올바르지 않습니다 (401)';
+  if(!r.ok)return '저장소 확인 실패 ('+r.status+')';
+  const j=await r.json();
+  const b=await ghReq('repos/'+g.repo+'/branches/'+encodeURIComponent(g.branch));
+  if(b.status===404)return '저장소는 보이는데 \''+g.branch+'\' 브랜치가 없습니다 · 브랜치 칸에 '+(j.default_branch||'main')+' 를 넣으세요';
+  return '저장소와 브랜치는 보이는데 올리지 못했습니다 · 토큰 권한에서 Contents 를 Read and write 로 두었는지 확인하세요';
+ }catch(e){return '저장소 확인 중 오류 · '+(e.message||e)}}
 async function ghPush(){devStamp();const g=ghCfg(),pay={v:1,at:new Date().toISOString(),days:S.days,settings:S.settings};
  const body={message:'worklog '+new Date().toISOString().slice(0,19)+'Z',content:b64e(await encPack(pay,ghPP())),branch:g.branch};
  if(syncSha)body.sha=syncSha;
@@ -1861,7 +1871,7 @@ async function ghPush(){devStamp();const g=ghCfg(),pay={v:1,at:new Date().toISOS
  if(r.status===409||r.status===422)return 'conflict';
  if(r.status===401)throw new Error('토큰이 올바르지 않습니다 (401)');
  if(r.status===403)throw new Error('쓰기 권한이 없습니다 (403) · Contents를 Read and write 로');
- if(r.status===404)throw new Error('저장소나 브랜치를 찾지 못했습니다 (404) · 저장소 이름, 브랜치 이름, 토큰에서 이 저장소를 골랐는지 확인하세요');
+ if(r.status===404)throw new Error(await ghWhy404());
  if(!r.ok){let m='';try{m=((await r.json())||{}).message||''}catch(e){}
   throw new Error('올리기 실패 ('+r.status+')'+(m?' · '+m:''))}
  const j=await r.json();syncSha=(j.content&&j.content.sha)||null;return 'ok'}
@@ -1902,6 +1912,9 @@ async function ghTest(){const g=ghCfg(),L=[];
   const canW=!!(rj.permissions&&(rj.permissions.push||rj.permissions.admin));
   if(!canW){ghSt([...L,no('쓰기 권한이 없습니다. 아래 「토큰이 어디 있더라?」의 4번(Contents → Read and write)을 확인하세요')].join(' / '),1);return}
   L.push(ok('쓰기 권한 있음'));
+  const br=await ghReq(`repos/${g.repo}/branches/${encodeURIComponent(g.branch)}`);
+  if(br.status===404){ghSt([...L,no(`'${g.branch}' 브랜치가 없습니다. 브랜치 칸에 ${rj.default_branch||'main'} 를 넣고 다시 저장하세요`)].join(' / '),1);return}
+  L.push(ok(`브랜치 ${g.branch} 있음`));
   const c=await ghReq(`repos/${g.repo}/contents/${encodeURI(g.path)}?ref=${encodeURIComponent(g.branch)}&z=${Date.now()}`);
   if(c.status===404)L.push(ok(`${g.branch} 브랜치에 아직 파일이 없습니다 (처음 올리면 만들어집니다)`));
   else if(c.ok){const cj=await c.json();L.push(ok(`기존 기록 있음 (${Math.round((cj.size||0)/1024)} KB)`));
