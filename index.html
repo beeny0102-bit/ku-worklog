@@ -1792,7 +1792,7 @@ function rPaper(){
 
 /* ===== 기기 간 동기화 (GitHub) ===== */
 const GHTK='ku-ghtok',GHAT='ku-ghat';
-const ghCfg=()=>{const g=S.settings.gh=S.settings.gh||{};if(!g.repo)g.repo='';if(!g.branch)g.branch='data';if(!g.path)g.path='worklog.enc';return g};
+const ghCfg=()=>{const g=S.settings.gh=S.settings.gh||{};if(!g.repo)g.repo='';if(!g.branch)g.branch='main';if(!g.path)g.path='worklog.enc';return g};
 const ghTok=()=>{try{return localStorage.getItem(GHTK)||''}catch(e){return ''}};
 const ghPP=()=>{try{return localStorage.getItem('ku-pp')||sessionStorage.getItem('ku-pp')||''}catch(e){return ''}};
 const ghAt=()=>{try{return localStorage.getItem(GHAT)||''}catch(e){return ''}};
@@ -1861,7 +1861,7 @@ async function ghPush(){devStamp();const g=ghCfg(),pay={v:1,at:new Date().toISOS
  if(r.status===409||r.status===422)return 'conflict';
  if(r.status===401)throw new Error('토큰이 올바르지 않습니다 (401)');
  if(r.status===403)throw new Error('쓰기 권한이 없습니다 (403) · Contents를 Read and write 로');
- if(r.status===404)throw new Error('저장소를 찾지 못했습니다 (404) · 토큰에서 이 저장소를 골랐는지 확인');
+ if(r.status===404)throw new Error('저장소나 브랜치를 찾지 못했습니다 (404) · 저장소 이름, 브랜치 이름, 토큰에서 이 저장소를 골랐는지 확인하세요');
  if(!r.ok){let m='';try{m=((await r.json())||{}).message||''}catch(e){}
   throw new Error('올리기 실패 ('+r.status+')'+(m?' · '+m:''))}
  const j=await r.json();syncSha=(j.content&&j.content.sha)||null;return 'ok'}
